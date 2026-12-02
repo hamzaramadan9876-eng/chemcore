@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ChemCore — All-in-One Atomic & Periodic Lab</title>
+    <style>
+        :root {
+            --bg: #0b0f19;
+            --panel: #131a2a;
+            --panel-alt: #192236;
+            --border: #26324d;
+            --text: #e6edf7;
+            --muted: #93a4c3;
+            --proton: #f43f5e;
+            --neutron: #94a3b8;
+            --electron: #38bdf8;
+            --green: #34d399;
+            --amber: #fbbf24;
+            --purple: #a78bfa;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1220px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            padding-bottom: 18px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 24px;
+        }
+
+            header h1 {
+                font-size: 1.6rem;
+            }
+
+                header h1 span {
+                    color: var(--electron);
+                }
+
+            header p {
+                color: var(--muted);
+                font-size: 0.9rem;
+                margin-top: 4px;
+            }
+
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: var(--panel);
+            color: var(--muted);
+            border: 1px solid var(--border);
+            padding: 10px 16px;
+            border-radius: 9px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: 0.15s ease;
+        }
+
+            .tab-btn:hover {
+                border-color: var(--electron);
+                color: var(--text);
+            }
+
+            .tab-btn.active {
+                background: var(--electron);
+                color: #07111e;
+                border-color: var(--electron);
+            }
+
+        .module-view {
+            display: none;
+        }
+
+            .module-view.active {
+                display: block;
+            }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 880px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+        }
+
+            .card h2 {
+                font-size: 1.08rem;
+                margin-bottom: 14px;
+            }
+
+        .particle-control {
+            background: var(--panel-alt);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 13px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .particle-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .badge-dot {
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .particle-info strong {
+            display: block;
+            font-size: 0.94rem;
+        }
+
+        .particle-info small {
+            color: var(--muted);
+            font-size: 0.78rem;
+        }
+
+        .stepper {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+            .stepper button {
+                width: 30px;
+                height: 30px;
+                border-radius: 8px;
+                border: 1px solid var(--border);
+                background: var(--panel);
+                color: var(--text);
+                font-size: 1.05rem;
+                font-weight: 700;
+                cursor: pointer;
+            }
+
+                .stepper button:hover {
+                    border-color: var(--electron);
+                    color: var(--electron);
+                }
+
+        .particle-input {
+            width: 56px;
+            height: 30px;
+            text-align: center;
+            background: var(--panel);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.96rem;
+            -moz-appearance: textfield;
+        }
+
+            .particle-input:focus {
+                outline: none;
+                border-color: var(--electron);
+            }
+
+            .particle-input::-webkit-outer-spin-button,
+            .particle-input::-webkit-inner-spin-button {
+                -webkit-appearance: none;
+                margin: 0;
+            }
+
+        .quick-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-secondary {
+            flex: 1;
+            padding: 9px 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--panel-alt);
+            color: var(--text);
+            font-weight: 600;
+            font-size: 0.84rem;
+            cursor: pointer;
+        }
+
+            .btn-secondary:hover {
+                border-color: var(--electron);
+            }
+
+        .btn-primary {
+            padding: 10px 16px;
+            border-radius: 8px;
+            border: none;
+            background: var(--electron);
+            color: #07111e;
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+        }
+
+        .stage-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .canvas-box {
+            background: radial-gradient(circle at center, #162038 0%, #0d1322 100%);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 410px;
+            overflow: hidden;
+        }
+
+        .element-tile {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            width: 104px;
+            height: 108px;
+            background: rgba(19, 26, 42, 0.92);
+            border: 2px solid var(--electron);
+            border-radius: 10px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+            .element-tile .top-row {
+                display: flex;
+                justify-content: space-between;
+                font-size: 0.78rem;
+                color: var(--muted);
+                font-weight: 700;
+            }
+
+            .element-tile .symbol {
+                font-size: 1.85rem;
+                font-weight: 800;
+                text-align: center;
+                line-height: 1;
+            }
+
+            .element-tile .el-name {
+                font-size: 0.72rem;
+                text-align: center;
+                color: var(--muted);
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+        .readout-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        @media (max-width: 640px) {
+            .readout-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .stat {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px;
+        }
+
+            .stat .k {
+                font-size: 0.74rem;
+                color: var(--muted);
+                text-transform: uppercase;
+                letter-spacing: 0.5px;
+            }
+
+            .stat .v {
+                font-size: 1.05rem;
+                font-weight: 700;
+                margin-top: 6px;
+            }
+
+        .stable {
+            color: var(--green);
+        }
+
+        .unstable {
+            color: var(--amber);
+        }
+
+        /* Search Module */
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .search-input {
+            flex: 1;
+            background: var(--panel-alt);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 11px 14px;
+            font-size: 0.95rem;
+        }
+
+            .search-input:focus {
+                outline: none;
+                border-color: var(--electron);
+            }
+
+        .chip-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .chip {
+            background: var(--panel-alt);
+            color: var(--muted);
+            border: 1px solid var(--border);
+            padding: 6px 11px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+            .chip:hover {
+                border-color: var(--electron);
+                color: var(--text);
+            }
+
+        .dossier-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 18px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .big-tile {
+            width: 96px;
+            height: 106px;
+            background: var(--panel-alt);
+            border: 2px solid var(--electron);
+            border-radius: 12px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+
+            .big-tile .num {
+                font-size: 0.85rem;
+                color: var(--muted);
+                font-weight: 700;
+            }
+
+            .big-tile .sym {
+                font-size: 2.1rem;
+                font-weight: 800;
+                text-align: center;
+                line-height: 1;
+            }
+
+            .big-tile .mass {
+                font-size: 0.75rem;
+                color: var(--muted);
+                text-align: center;
+            }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        @media (max-width: 720px) {
+            .info-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .info-box {
+            background: var(--panel-alt);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+        }
+
+            .info-box small {
+                display: block;
+                color: var(--muted);
+                font-size: 0.75rem;
+                text-transform: uppercase;
+                margin-bottom: 4px;
+            }
+
+            .info-box strong {
+                font-size: 0.98rem;
+            }
+
+        .isotope-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .iso-pill {
+            background: var(--panel-alt);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 7px 11px;
+            font-size: 0.82rem;
+        }
+
+        /* Table Guide Module */
+        .table-top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .mode-switch {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .mode-btn {
+            background: var(--panel-alt);
+            color: var(--muted);
+            border: 1px solid var(--border);
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.84rem;
+            cursor: pointer;
+        }
+
+            .mode-btn.active {
+                background: var(--green);
+                color: #061812;
+                border-color: var(--green);
+            }
+
+        .pt-scroll {
+            overflow-x: auto;
+            padding-bottom: 8px;
+        }
+
+        .pt-grid {
+            display: grid;
+            grid-template-columns: repeat(18, minmax(46px, 1fr));
+            gap: 4px;
+            min-width: 860px;
+        }
+
+        .pt-spacer {
+            height: 46px;
+        }
+
+        .pt-cell {
+            height: 46px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            padding: 3px 4px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: transform 0.1s ease, border-color 0.1s ease;
+            color: #08101c;
+            font-weight: 700;
+        }
+
+            .pt-cell:hover {
+                transform: translateY(-2px);
+                border-color: #ffffff;
+                z-index: 2;
+            }
+
+            .pt-cell.selected {
+                outline: 2px solid #ffffff;
+            }
+
+            .pt-cell .pt-z {
+                font-size: 0.62rem;
+                line-height: 1;
+                opacity: 0.85;
+            }
+
+            .pt-cell .pt-sym {
+                font-size: 0.88rem;
+                text-align: center;
+                line-height: 1.1;
+                font-weight: 800;
+            }
+
+        .pt-f-row-gap {
+            grid-column: 1 / -1;
+            height: 10px;
+        }
+
+        .guide-bottom-layout {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 18px;
+            margin-top: 18px;
+        }
+
+        @media (max-width: 920px) {
+            .guide-bottom-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .legend-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 14px;
+            margin-bottom: 14px;
+            padding: 10px 12px;
+            background: var(--panel-alt);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        .legend-row {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.8rem;
+            color: var(--text);
+        }
+
+        .legend-swatch {
+            width: 13px;
+            height: 13px;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+
+        .desc-card {
+            background: var(--panel-alt);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 11px 13px;
+            margin-bottom: 9px;
+        }
+
+            .desc-card h4 {
+                font-size: 0.9rem;
+                margin-bottom: 3px;
+            }
+
+            .desc-card p {
+                font-size: 0.83rem;
+                color: var(--muted);
+                line-height: 1.45;
+            }
+
+        .selected-inspector {
+            background: var(--panel-alt);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            align-self: start;
+        }
+
+        .preview-3d-stage {
+            position: relative;
+            width: 100%;
+            height: 270px;
+            margin: 12px 0 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: radial-gradient(circle at 50% 48%, rgba(56, 189, 248, 0.14) 0%, rgba(167, 139, 250, 0.06) 36%, rgba(8, 12, 22, 0.96) 76%);
+            overflow: hidden;
+        }
+
+            .preview-3d-stage canvas {
+                display: block;
+                width: 100%;
+                height: 100%;
+            }
+
+        .preview-overlay-top {
+            position: absolute;
+            top: 10px;
+            left: 12px;
+            right: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            pointer-events: none;
+        }
+
+        .preview-pill-group {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .mini-badge {
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: rgba(11, 15, 25, 0.78);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            color: var(--text);
+        }
+
+        .preview-controls {
+            position: absolute;
+            bottom: 10px;
+            right: 12px;
+            display: flex;
+            gap: 6px;
+        }
+
+        .mini-ctrl-btn {
+            font-size: 0.74rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 7px;
+            border: 1px solid var(--border);
+            background: rgba(19, 26, 42, 0.9);
+            color: var(--text);
+            cursor: pointer;
+        }
+
+            .mini-ctrl-btn:hover,
+            .mini-ctrl-btn.active {
+                border-color: var(--electron);
+                color: var(--electron);
+            }
+
+        .preview-legend-bar {
+            position: absolute;
+            bottom: 10px;
+            left: 12px;
+            display: flex;
+            gap: 10px;
+            font-size: 0.72rem;
+            color: var(--muted);
+            background: rgba(11, 15, 25, 0.72);
+            padding: 4px 8px;
+            border-radius: 7px;
+            border: 1px solid rgba(148, 163, 184, 0.16);
+        }
+
+            .preview-legend-bar span {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+            }
+
+            .preview-legend-bar i {
+                display: inline-block;
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+            }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <h1>Chem<span>Core</span></h1>
+                <p>Interactive atomic &amp; periodic table lab — Atom Builder, Atom Lookup, and Table Guide.</p>
+            </div>
+            <nav class="nav-tabs" aria-label="ChemCore Modules">
+                <button type="button" class="tab-btn" onclick="switchTab('builder', this)">1. Atom Builder</button>
+                <button type="button" class="tab-btn" onclick="switchTab('search', this)">2. Atom Lookup</button>
+                <button type="button" class="tab-btn active" onclick="switchTab('guide', this)">3. Table Guide</button>
+            </nav>
+        </header>
+
+        <!-- MODULE 1: ATOM BUILDER -->
+        <section id="module-builder" class="module-view">
+            <div class="layout">
+                <div class="card">
+                    <h2>Subatomic Particles</h2>
+
+                    <div class="particle-control">
+                        <div class="particle-info">
+                            <span class="badge-dot" style="background: var(--proton);"></span>
+                            <div>
+                                <strong>Protons (+1)</strong>
+                                <small>Determines element (1–118)</small>
+                            </div>
+                        </div>
+                        <div class="stepper">
+                            <button type="button" onclick="changeParticle('protons', -1)">−</button>
+                            <input id="protons-input" class="particle-input" type="number" min="1" max="118" value="6"
+                                   onchange="setParticleValue('protons', this.value)"
+                                   onkeydown="if (event.key === 'Enter') setParticleValue('protons', this.value)" />
+                            <button type="button" onclick="changeParticle('protons', 1)">+</button>
+                        </div>
+                    </div>
+
+                    <div class="particle-control">
+                        <div class="particle-info">
+                            <span class="badge-dot" style="background: var(--neutron);"></span>
+                            <div>
+                                <strong>Neutrons (0)</strong>
+                                <small>Mass &amp; stability (0–180)</small>
+                            </div>
+                        </div>
+                        <div class="stepper">
+                            <button type="button" onclick="changeParticle('neutrons', -1)">−</button>
+                            <input id="neutrons-input" class="particle-input" type="number" min="0" max="180" value="6"
+                                   onchange="setParticleValue('neutrons', this.value)"
+                                   onkeydown="if (event.key === 'Enter') setParticleValue('neutrons', this.value)" />
+                            <button type="button" onclick="changeParticle('neutrons', 1)">+</button>
+                        </div>
+                    </div>
+
+                    <div class="particle-control">
+                        <div class="particle-info">
+                            <span class="badge-dot" style="background: var(--electron);"></span>
+                            <div>
+                                <strong>Electrons (−1)</strong>
+                                <small>Net charge (0–125)</small>
+                            </div>
+                        </div>
+                        <div class="stepper">
+                            <button type="button" onclick="changeParticle('electrons', -1)">−</button>
+                            <input id="electrons-input" class="particle-input" type="number" min="0" max="125" value="6"
+                                   onchange="setParticleValue('electrons', this.value)"
+                                   onkeydown="if (event.key === 'Enter') setParticleValue('electrons', this.value)" />
+                            <button type="button" onclick="changeParticle('electrons', 1)">+</button>
+                        </div>
+                    </div>
+
+                    <div class="quick-actions">
+                        <button type="button" class="btn-secondary" onclick="makeNeutral()">Balance Charge</button>
+                        <button type="button" class="btn-secondary" onclick="resetAtom()">Reset (C-12)</button>
+                    </div>
+                </div>
+
+                <div class="stage-wrapper">
+                    <div class="canvas-box">
+                        <div class="element-tile">
+                            <div class="top-row">
+                                <span id="tile-atomic">6</span>
+                                <span id="tile-charge">0</span>
+                            </div>
+                            <div class="symbol" id="tile-symbol">C</div>
+                            <div class="el-name" id="tile-name">Carbon-12</div>
+                        </div>
+                        <canvas id="atomCanvas" width="580" height="400"></canvas>
+                    </div>
+
+                    <div class="readout-grid">
+                        <div class="stat">
+                            <div class="k">Mass Number (A)</div>
+                            <div class="v" id="stat-mass">12 u</div>
+                        </div>
+                        <div class="stat">
+                            <div class="k">Net Charge &amp; Type</div>
+                            <div class="v" id="stat-charge">0 (Neutral Atom)</div>
+                        </div>
+                        <div class="stat">
+                            <div class="k">Nucleus Stability</div>
+                            <div class="v stable" id="stat-stability">Likely Stable</div>
+                        </div>
+                        <div class="stat">
+                            <div class="k">Electron Shells</div>
+                            <div class="v" id="stat-shells">2, 4</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODULE 2: ATOM LOOKUP -->
+        <section id="module-search" class="module-view">
+            <div class="card">
+                <h2>Atom Lookup — Search by Atomic Number, Name, or Symbol</h2>
+                <div class="search-bar">
+                    <input id="element-search-input" class="search-input" type="text"
+                           placeholder="Type e.g. 92, Uranium, U, 26, Iron, or Gold..."
+                           onkeydown="if (event.key === 'Enter') runElementSearch()" />
+                    <button type="button" class="btn-primary" onclick="runElementSearch()">Search</button>
+                </div>
+
+                <div class="chip-row">
+                    <button type="button" class="chip" onclick="loadElementDossier(1)">1 · Hydrogen</button>
+                    <button type="button" class="chip" onclick="loadElementDossier(6)">6 · Carbon</button>
+                    <button type="button" class="chip" onclick="loadElementDossier(26)">26 · Iron</button>
+                    <button type="button" class="chip" onclick="loadElementDossier(53)">53 · Iodine</button>
+                    <button type="button" class="chip" onclick="loadElementDossier(92)">92 · Uranium</button>
+                    <button type="button" class="chip" onclick="loadElementDossier(94)">94 · Plutonium</button>
+                </div>
+
+                <p id="search-feedback" style="color: var(--amber); font-size: 0.85rem; margin-bottom: 12px; min-height: 18px;"></p>
+
+                <div id="dossier-content"></div>
+            </div>
+        </section>
+
+        <!-- MODULE 3: TABLE GUIDE -->
+        <section id="module-guide" class="module-view active">
+            <div class="card">
+                <div class="table-top-bar">
+                    <div>
+                        <h2>Table Guide — Periodic Table Layout &amp; Structure</h2>
+                        <p style="color: var(--muted); font-size: 0.85rem;">Switch view modes above the table and click any element to inspect it.</p>
+                    </div>
+                    <div class="mode-switch">
+                        <button type="button" class="mode-btn active" onclick="setTableMode('blocks', this)">Blocks</button>
+                        <button type="button" class="mode-btn" onclick="setTableMode('families', this)">Families</button>
+                        <button type="button" class="mode-btn" onclick="setTableMode('charges', this)">Typical Charge</button>
+                        <button type="button" class="mode-btn" onclick="setTableMode('electronegativity', this)">Electronegativity</button>
+                    </div>
+                </div>
+
+                <div class="pt-scroll">
+                    <div id="periodic-table-grid" class="pt-grid"></div>
+                </div>
+
+                <div class="guide-bottom-layout">
+                    <div>
+                        <h3 style="font-size: 0.98rem; margin-bottom: 10px;">Color Key &amp; Breakdown</h3>
+                        <div id="table-legend" class="legend-list"></div>
+                        <div id="table-descriptions"></div>
+                    </div>
+
+                    <div class="selected-inspector" id="table-element-inspector"></div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+            const ELEMENTS = [
+              { z: 0, symbol: "n", name: "Neutronium", block: "n", family: "Subatomic", charges: "0", chargeBucket: "zero", en: null, mass: "1.009", isotopes: ["1n"] },
+              { z: 1, symbol: "H", name: "Hydrogen", block: "s", family: "Reactive Nonmetal", charges: "+1, -1", chargeBucket: "pos1", en: 2.20, mass: "1.008", isotopes: ["H-1 (Protium, stable)", "H-2 (Deuterium, stable)", "H-3 (Tritium, radioactive)"] },
+              { z: 2, symbol: "He", name: "Helium", block: "s", family: "Noble Gas", charges: "0", chargeBucket: "zero", en: null, mass: "4.0026", isotopes: ["He-3 (stable)", "He-4 (stable)"] },
+              { z: 3, symbol: "Li", name: "Lithium", block: "s", family: "Alkali Metal", charges: "+1", chargeBucket: "pos1", en: 0.98, mass: "6.94", isotopes: ["Li-6 (stable)", "Li-7 (stable)"] },
+              { z: 4, symbol: "Be", name: "Beryllium", block: "s", family: "Alkaline Earth Metal", charges: "+2", chargeBucket: "pos2", en: 1.57, mass: "9.0122", isotopes: ["Be-9 (stable)"] },
+              { z: 5, symbol: "B", name: "Boron", block: "p", family: "Metalloid", charges: "+3", chargeBucket: "pos3", en: 2.04, mass: "10.81", isotopes: ["B-10 (stable)", "B-11 (stable)"] },
+              { z: 6, symbol: "C", name: "Carbon", block: "p", family: "Reactive Nonmetal", charges: "±4, +2", chargeBucket: "var", en: 2.55, mass: "12.011", isotopes: ["C-12 (stable)", "C-13 (stable)", "C-14 (radioactive)"] },
+              { z: 7, symbol: "N", name: "Nitrogen", block: "p", family: "Reactive Nonmetal", charges: "-3, +3, +5", chargeBucket: "var", en: 3.04, mass: "14.007", isotopes: ["N-14 (stable)", "N-15 (stable)"] },
+              { z: 8, symbol: "O", name: "Oxygen", block: "p", family: "Reactive Nonmetal", charges: "-2", chargeBucket: "neg2", en: 3.44, mass: "15.999", isotopes: ["O-16 (stable)", "O-17 (stable)", "O-18 (stable)"] },
+              { z: 9, symbol: "F", name: "Fluorine", block: "p", family: "Halogen", charges: "-1", chargeBucket: "neg1", en: 3.98, mass: "18.998", isotopes: ["F-19 (stable)"] },
+              { z: 10, symbol: "Ne", name: "Neon", block: "p", family: "Noble Gas", charges: "0", chargeBucket: "zero", en: null, mass: "20.180", isotopes: ["Ne-20 (stable)", "Ne-21 (stable)", "Ne-22 (stable)"] },
+              { z: 11, symbol: "Na", name: "Sodium", block: "s", family: "Alkali Metal", charges: "+1", chargeBucket: "pos1", en: 0.93, mass: "22.990", isotopes: ["Na-23 (stable)"] },
+              { z: 12, symbol: "Mg", name: "Magnesium", block: "s", family: "Alkaline Earth Metal", charges: "+2", chargeBucket: "pos2", en: 1.31, mass: "24.305", isotopes: ["Mg-24 (stable)", "Mg-25 (stable)", "Mg-26 (stable)"] },
+              { z: 13, symbol: "Al", name: "Aluminum", block: "p", family: "Post-Transition Metal", charges: "+3", chargeBucket: "pos3", en: 1.61, mass: "26.982", isotopes: ["Al-27 (stable)"] },
+              { z: 14, symbol: "Si", name: "Silicon", block: "p", family: "Metalloid", charges: "+4, -4", chargeBucket: "var", en: 1.90, mass: "28.085", isotopes: ["Si-28 (stable)", "Si-29 (stable)", "Si-30 (stable)"] },
+              { z: 15, symbol: "P", name: "Phosphorus", block: "p", family: "Reactive Nonmetal", charges: "-3, +3, +5", chargeBucket: "var", en: 2.19, mass: "30.974", isotopes: ["P-31 (stable)"] },
+              { z: 16, symbol: "S", name: "Sulfur", block: "p", family: "Reactive Nonmetal", charges: "-2, +4, +6", chargeBucket: "neg2", en: 2.58, mass: "32.06", isotopes: ["S-32 (stable)", "S-33 (stable)", "S-34 (stable)", "S-36 (stable)"] },
+              { z: 17, symbol: "Cl", name: "Chlorine", block: "p", family: "Halogen", charges: "-1, +1, +5, +7", chargeBucket: "neg1", en: 3.16, mass: "35.45", isotopes: ["Cl-35 (stable)", "Cl-37 (stable)"] },
+              { z: 18, symbol: "Ar", name: "Argon", block: "p", family: "Noble Gas", charges: "0", chargeBucket: "zero", en: null, mass: "39.948", isotopes: ["Ar-36 (stable)", "Ar-38 (stable)", "Ar-40 (stable)"] },
+              { z: 19, symbol: "K", name: "Potassium", block: "s", family: "Alkali Metal", charges: "+1", chargeBucket: "pos1", en: 0.82, mass: "39.098", isotopes: ["K-39 (stable)", "K-40 (radioactive)", "K-41 (stable)"] },
+              { z: 20, symbol: "Ca", name: "Calcium", block: "s", family: "Alkaline Earth Metal", charges: "+2", chargeBucket: "pos2", en: 1.00, mass: "40.078", isotopes: ["Ca-40 (stable)", "Ca-42 (stable)", "Ca-43 (stable)", "Ca-44 (stable)", "Ca-46 (stable)", "Ca-48 (primordial)"] },
+              { z: 21, symbol: "Sc", name: "Scandium", block: "d", family: "Transition Metal", charges: "+3", chargeBucket: "pos3", en: 1.36, mass: "44.956", isotopes: ["Sc-45 (stable)"] },
+              { z: 22, symbol: "Ti", name: "Titanium", block: "d", family: "Transition Metal", charges: "+4, +3, +2", chargeBucket: "var", en: 1.54, mass: "47.867", isotopes: ["Ti-46..Ti-50 (5 stable isotopes)"] },
+              { z: 23, symbol: "V", name: "Vanadium", block: "d", family: "Transition Metal", charges: "+5, +4, +3, +2", chargeBucket: "var", en: 1.63, mass: "50.942", isotopes: ["V-51 (stable)", "V-50 (primordial)"] },
+              { z: 24, symbol: "Cr", name: "Chromium", block: "d", family: "Transition Metal", charges: "+3, +6, +2", chargeBucket: "var", en: 1.66, mass: "51.996", isotopes: ["Cr-52 (stable)", "Cr-53 (stable)", "Cr-54 (stable)", "Cr-50 (primordial)"] },
+              { z: 25, symbol: "Mn", name: "Manganese", block: "d", family: "Transition Metal", charges: "+2, +4, +7", chargeBucket: "var", en: 1.55, mass: "54.938", isotopes: ["Mn-55 (stable)"] },
+              { z: 26, symbol: "Fe", name: "Iron", block: "d", family: "Transition Metal", charges: "+2, +3", chargeBucket: "var", en: 1.83, mass: "55.845", isotopes: ["Fe-54 (stable)", "Fe-56 (stable)", "Fe-57 (stable)", "Fe-58 (stable)"] },
+              { z: 27, symbol: "Co", name: "Cobalt", block: "d", family: "Transition Metal", charges: "+2, +3", chargeBucket: "var", en: 1.88, mass: "58.933", isotopes: ["Co-59 (stable)", "Co-60 (radioactive)"] },
+              { z: 28, symbol: "Ni", name: "Nickel", block: "d", family: "Transition Metal", charges: "+2, +3", chargeBucket: "var", en: 1.91, mass: "58.693", isotopes: ["Ni-58 (stable)", "Ni-60 (stable)", "Ni-61 (stable)", "Ni-62 (stable)", "Ni-64 (stable)"] },
+              { z: 29, symbol: "Cu", name: "Copper", block: "d", family: "Transition Metal", charges: "+2, +1", chargeBucket: "var", en: 1.90, mass: "63.546", isotopes: ["Cu-63 (stable)", "Cu-65 (stable)"] },
+              { z: 30, symbol: "Zn", name: "Zinc", block: "d", family: "Transition Metal", charges: "+2", chargeBucket: "pos2", en: 1.65, mass: "65.38", isotopes: ["Zn-64 (stable)", "Zn-66 (stable)", "Zn-67 (stable)", "Zn-68 (stable)", "Zn-70 (primordial)"] },
+              { z: 31, symbol: "Ga", name: "Gallium", block: "p", family: "Post-Transition Metal", charges: "+3", chargeBucket: "pos3", en: 1.81, mass: "69.723", isotopes: ["Ga-69 (stable)", "Ga-71 (stable)"] },
+              { z: 32, symbol: "Ge", name: "Germanium", block: "p", family: "Metalloid", charges: "+4, +2", chargeBucket: "var", en: 2.01, mass: "72.630", isotopes: ["Ge-70, Ge-72, Ge-73, Ge-74 (stable)", "Ge-76 (primordial)"] },
+              { z: 33, symbol: "As", name: "Arsenic", block: "p", family: "Metalloid", charges: "+3, +5, -3", chargeBucket: "var", en: 2.18, mass: "74.922", isotopes: ["As-75 (stable)"] },
+              { z: 34, symbol: "Se", name: "Selenium", block: "p", family: "Reactive Nonmetal", charges: "-2, +4, +6", chargeBucket: "neg2", en: 2.55, mass: "78.971", isotopes: ["Se-74, Se-76, Se-77, Se-78, Se-80 (stable)", "Se-82 (primordial)"] },
+              { z: 35, symbol: "Br", name: "Bromine", block: "p", family: "Halogen", charges: "-1, +1, +5", chargeBucket: "neg1", en: 2.96, mass: "79.904", isotopes: ["Br-79 (stable)", "Br-81 (stable)"] },
+              { z: 36, symbol: "Kr", name: "Krypton", block: "p", family: "Noble Gas", charges: "0, +2", chargeBucket: "zero", en: 3.00, mass: "83.798", isotopes: ["Kr-80, Kr-82, Kr-83, Kr-84, Kr-86 (stable)", "Kr-78 (primordial)"] },
+              { z: 37, symbol: "Rb", name: "Rubidium", block: "s", family: "Alkali Metal", charges: "+1", chargeBucket: "pos1", en: 0.82, mass: "85.468", isotopes: ["Rb-85 (stable)", "Rb-87 (radioactive)"] },
+              { z: 38, symbol: "Sr", name: "Strontium", block: "s", family: "Alkaline Earth Metal", charges: "+2", chargeBucket: "pos2", en: 0.95, mass: "87.62", isotopes: ["Sr-84, Sr-86, Sr-87, Sr-88 (stable)", "Sr-90 (radioactive)"] },
+              { z: 39, symbol: "Y", name: "Yttrium", block: "d", family: "Transition Metal", charges: "+3", chargeBucket: "pos3", en: 1.22, mass: "88.906", isotopes: ["Y-89 (stable)"] },
+              { z: 40, symbol: "Zr", name: "Zirconium", block: "d", family: "Transition Metal", charges: "+4", chargeBucket: "var", en: 1.33, mass: "91.224", isotopes: ["Zr-90, Zr-91, Zr-92, Zr-94 (stable)", "Zr-96 (primordial)"] },
+              { z: 41, symbol: "Nb", name: "Niobium", block: "d", family: "Transition Metal", charges: "+5, +3", chargeBucket: "var", en: 1.60, mass: "92.906", isotopes: ["Nb-93 (stable)"] },
+              { z: 42, symbol: "Mo", name: "Molybdenum", block: "d", family: "Transition Metal", charges: "+6, +4", chargeBucket: "var", en: 2.16, mass: "95.95", isotopes: ["Mo-92..Mo-98 (stable)", "Mo-100 (primordial)"] },
+              { z: 43, symbol: "Tc", name: "Technetium", block: "d", family: "Transition Metal", charges: "+7, +4", chargeBucket: "var", en: 1.90, mass: "98", isotopes: ["Tc-97 (radioactive)", "Tc-98 (radioactive)", "Tc-99 (radioactive)"] },
+              { z: 44, symbol: "Ru", name: "Ruthenium", block: "d", family: "Transition Metal", charges: "+3, +4", chargeBucket: "var", en: 2.20, mass: "101.07", isotopes: ["Ru-96, Ru-98..Ru-102, Ru-104 (stable)"] },
+              { z: 45, symbol: "Rh", name: "Rhodium", block: "d", family: "Transition Metal", charges: "+3", chargeBucket: "pos3", en: 2.28, mass: "102.91", isotopes: ["Rh-103 (stable)"] },
+              { z: 46, symbol: "Pd", name: "Palladium", block: "d", family: "Transition Metal", charges: "+2, +4", chargeBucket: "var", en: 2.20, mass: "106.42", isotopes: ["Pd-102, Pd-104, Pd-105, Pd-106, Pd-108, Pd-110 (stable)"] },
+              { z: 47, symbol: "Ag", name: "Silver", block: "d", family: "Transition Metal", charges: "+1", chargeBucket: "pos1", en: 1.93, mass: "107.87", isotopes: ["Ag-107 (stable)", "Ag-109 (stable)"] },
+              { z: 48, symbol: "Cd", name: "Cadmium", block: "d", family: "Transition Metal", charges: "+2", chargeBucket: "pos2", en: 1.69, mass: "112.41", isotopes: ["Cd-106, Cd-108, Cd-110, Cd-111, Cd-112, Cd-114 (stable)"] },
+              { z: 49, symbol: "In", name: "Indium", block: "p", family: "Post-Transition Metal", charges: "+3", chargeBucket: "pos3", en: 1.78, mass: "114.82", isotopes: ["In-113 (stable)", "In-115 (radioactive)"] },
+              { z: 50, symbol: "Sn", name: "Tin", block: "p", family: "Post-Transition Metal", charges: "+4, +2", chargeBucket: "var", en: 1.96, mass: "118.71", isotopes: ["Sn-112..Sn-124 (10 stable/primordial isotopes)"] },
+              { z: 51, symbol: "Sb", name: "Antimony", block: "p", family: "Metalloid", charges: "+3, +5, -3", chargeBucket: "var", en: 2.05, mass: "121.76", isotopes: ["Sb-121 (stable)", "Sb-123 (stable)"] },
+              { z: 52, symbol: "Te", name: "Tellurium", block: "p", family: "Metalloid", charges: "+4, +6, -2", chargeBucket: "neg2", en: 2.10, mass: "127.60", isotopes: ["Te-120, Te-122, Te-123, Te-124, Te-125, Te-126 (stable)"] },
+              { z: 53, symbol: "I", name: "Iodine", block: "p", family: "Halogen", charges: "-1, +5, +7", chargeBucket: "neg1", en: 2.66, mass: "126.90", isotopes: ["I-127 (stable)", "I-131 (radioactive)"] },
+              { z: 54, symbol: "Xe", name: "Xenon", block: "p", family: "Noble Gas", charges: "0, +2, +4, +6", chargeBucket: "zero", en: 2.60, mass: "131.29", isotopes: ["Xe-124..Xe-136 (stable/primordial isotopes)"] },
+              { z: 55, symbol: "Cs", name: "Cesium", block: "s", family: "Alkali Metal", charges: "+1", chargeBucket: "pos1", en: 0.79, mass: "132.91", isotopes: ["Cs-133 (stable)", "Cs-137 (radioactive)"] },
+              { z: 56, symbol: "Ba", name: "Barium", block: "s", family: "Alkaline Earth Metal", charges: "+2", chargeBucket: "pos2", en: 0.89, mass: "137.33", isotopes: ["Ba-130, Ba-132, Ba-134..Ba-138 (stable/primordial)"] },
+              { z: 57, symbol: "La", name: "Lanthanum", block: "f", family: "Lanthanide", charges: "+3", chargeBucket: "pos3", en: 1.10, mass: "138.91", isotopes: ["La-139 (stable)", "La-138 (radioactive)"] },
+              { z: 58, symbol: "Ce", name: "Cerium", block: "f", family: "Lanthanide", charges: "+3, +4", chargeBucket: "var", en: 1.12, mass: "140.12", isotopes: ["Ce-136, Ce-138, Ce-140, Ce-142 (stable/primordial)"] },
+              { z: 59, symbol: "Pr", name: "Praseodymium", block: "f", family: "Lanthanide", charges: "+3", chargeBucket: "pos3", en: 1.13, mass: "140.91", isotopes: ["Pr-141 (stable)"] },
+              { z: 60, symbol: "Nd", name: "Neodymium", block: "f", family: "Lanthanide", charges: "+3", chargeBucket: "pos3", en: 1.14, mass: "144.24", isotopes: ["Nd-142, Nd-143, Nd-145, Nd-146, Nd-148 (stable/primordial)"] },
+              { z: 61, symbol: "Pm", name: "Promethium", block: "f", family: "Lanthanide", charges: "+3", chargeBucket: "pos3", en: 1.13, mass: "145", isotopes: ["Pm-145 (radioactive)", "Pm-147 (radioactive)"] },
+              { z: 62, symbol: "Sm", name: "Samarium", block: "f", family: "Lanthanide", charges: "+3, +2", chargeBucket: "pos3", en: 1.17, mass: "150.36", isotopes: ["Sm-144, Sm-150, Sm-152, Sm-154 (stable)", "Sm-147, Sm-148, Sm-149 (radioactive)"] },
+              { z: 63, symbol: "Eu", name: "Europium", block: "f", family: "Lanthanide", charges: "+3, +2", chargeBucket: "pos3", en: 1.20, mass: "151.96", isotopes: ["Eu-151 (stable)", "Eu-153 (stable)"] },
+              { z: 64, symbol: "Gd", name: "Gadolinium", block: "f", family: "Lanthanide", charges: "+3", chargeBucket: "pos3", en: 1.20, mass: "157.25", isotopes: ["Gd-154..Gd-158, Gd-160 (stable/primordial)", "Gd-152 (radioactive)"] },
+              { z: 65, symbol: "Tb", name: "Terbium", block: "f", family: "Lanthanide", charges: "+3", chargeBucket: "pos3", en: 1.20, mass: "158.93", isotopes: ["Tb-159 (stable)"] },
+              { z: 66, symbol: "Dy", name: "Dysprosium", block: "f", family: "Lanthanide", charges: "+3", chargeBucket: "pos3", en: 1.22, mass: "162.50", isotopes: ["Dy-156, Dy-158, Dy-160..Dy-164 (stable/primordial)"] },
+              { z: 67, symbol: "Ho", name: "Holmium", block: "f", family: "Lanthanide", charges: "+3", chargeBucket: "pos3", en: 1.23, mass: "164.93", isotopes: ["Ho-165 (stable)"] },
+              { z: 68, symbol: "Er", name: "Erbium", block: "f", family: "Lanthanide", charges: "+3", chargeBucket: "pos3", en: 1.24, mass: "167.26", isotopes: ["Er-162, Er-164, Er-166, Er-167, Er-168, Er-170 (stable/primordial)"] },
+              { z: 69, symbol: "Tm", name: "Thulium", block: "f", family: "Lanthanide", charges: "+3", chargeBucket: "pos3", en: 1.25, mass: "168.93", isotopes: ["Tm-169 (stable)"] },
+              { z: 70, symbol: "Yb", name: "Ytterbium", block: "f", family: "Lanthanide", charges: "+3, +2", chargeBucket: "pos3", en: 1.10, mass: "173.05", isotopes: ["Yb-168, Yb-170..Yb-174, Yb-176 (stable/primordial)"] },
+              { z: 71, symbol: "Lu", name: "Lutetium", block: "d", family: "Lanthanide", charges: "+3", chargeBucket: "pos3", en: 1.27, mass: "174.97", isotopes: ["Lu-175 (stable)", "Lu-176 (radioactive)"] },
+              { z: 72, symbol: "Hf", name: "Hafnium", block: "d", family: "Transition Metal", charges: "+4", chargeBucket: "var", en: 1.30, mass: "178.49", isotopes: ["Hf-176..Hf-180 (stable)", "Hf-174 (radioactive)"] },
+              { z: 73, symbol: "Ta", name: "Tantalum", block: "d", family: "Transition Metal", charges: "+5", chargeBucket: "var", en: 1.50, mass: "180.95", isotopes: ["Ta-181 (stable)", "Ta-180m (radioactive)"] },
+              { z: 74, symbol: "W", name: "Tungsten", block: "d", family: "Transition Metal", charges: "+6, +4", chargeBucket: "var", en: 2.36, mass: "183.84", isotopes: ["W-182, W-183, W-184, W-186 (stable)", "W-180 (radioactive)"] },
+              { z: 75, symbol: "Re", name: "Rhenium", block: "d", family: "Transition Metal", charges: "+7, +4", chargeBucket: "var", en: 1.90, mass: "186.21", isotopes: ["Re-185 (stable)", "Re-187 (radioactive)"] },
+              { z: 76, symbol: "Os", name: "Osmium", block: "d", family: "Transition Metal", charges: "+4, +8", chargeBucket: "var", en: 2.20, mass: "190.23", isotopes: ["Os-187, Os-188, Os-189, Os-190, Os-192 (stable)", "Os-184, Os-186 (radioactive)"] },
+              { z: 77, symbol: "Ir", name: "Iridium", block: "d", family: "Transition Metal", charges: "+4, +3", chargeBucket: "var", en: 2.20, mass: "192.22", isotopes: ["Ir-191 (stable)", "Ir-193 (stable)"] },
+              { z: 78, symbol: "Pt", name: "Platinum", block: "d", family: "Transition Metal", charges: "+2, +4", chargeBucket: "var", en: 2.28, mass: "195.08", isotopes: ["Pt-192, Pt-194, Pt-195, Pt-196, Pt-198 (stable/primordial)", "Pt-190 (radioactive)"] },
+              { z: 79, symbol: "Au", name: "Gold", block: "d", family: "Transition Metal", charges: "+3, +1", chargeBucket: "var", en: 2.54, mass: "196.97", isotopes: ["Au-197 (stable)"] },
+              { z: 80, symbol: "Hg", name: "Mercury", block: "d", family: "Transition Metal", charges: "+2, +1", chargeBucket: "pos2", en: 2.00, mass: "200.59", isotopes: ["Hg-196, Hg-198..Hg-202, Hg-204 (stable/primordial)"] },
+              { z: 81, symbol: "Tl", name: "Thallium", block: "p", family: "Post-Transition Metal", charges: "+1, +3", chargeBucket: "pos1", en: 1.62, mass: "204.38", isotopes: ["Tl-203 (stable)", "Tl-205 (stable)"] },
+              { z: 82, symbol: "Pb", name: "Lead", block: "p", family: "Post-Transition Metal", charges: "+2, +4", chargeBucket: "pos2", en: 2.33, mass: "207.2", isotopes: ["Pb-204, Pb-206, Pb-207, Pb-208 (stable/primordial)"] },
+              { z: 83, symbol: "Bi", name: "Bismuth", block: "p", family: "Post-Transition Metal", charges: "+3, +5", chargeBucket: "pos3", en: 2.02, mass: "208.98", isotopes: ["Bi-209 (radioactive, very long half-life)"] },
+              { z: 84, symbol: "Po", name: "Polonium", block: "p", family: "Post-Transition Metal", charges: "+2, +4", chargeBucket: "pos2", en: 2.00, mass: "209", isotopes: ["Po-209 (radioactive)", "Po-210 (radioactive)"] },
+              { z: 85, symbol: "At", name: "Astatine", block: "p", family: "Halogen", charges: "-1, +1, +3, +5", chargeBucket: "neg1", en: 2.20, mass: "210", isotopes: ["At-210 (radioactive)", "At-211 (radioactive)"] },
+              { z: 86, symbol: "Rn", name: "Radon", block: "p", family: "Noble Gas", charges: "0", chargeBucket: "zero", en: 2.20, mass: "222", isotopes: ["Rn-222 (radioactive)", "Rn-220 (radioactive)"] },
+              { z: 87, symbol: "Fr", name: "Francium", block: "s", family: "Alkali Metal", charges: "+1", chargeBucket: "pos1", en: 0.70, mass: "223", isotopes: ["Fr-223 (radioactive)"] },
+              { z: 88, symbol: "Ra", name: "Radium", block: "s", family: "Alkaline Earth Metal", charges: "+2", chargeBucket: "pos2", en: 0.90, mass: "226", isotopes: ["Ra-226 (radioactive)", "Ra-228 (radioactive)"] },
+              { z: 89, symbol: "Ac", name: "Actinium", block: "f", family: "Actinide", charges: "+3", chargeBucket: "pos3", en: 1.10, mass: "227", isotopes: ["Ac-227 (radioactive)"] },
+              { z: 90, symbol: "Th", name: "Thorium", block: "f", family: "Actinide", charges: "+4", chargeBucket: "var", en: 1.30, mass: "232.04", isotopes: ["Th-232 (radioactive, primordial)"] },
+              { z: 91, symbol: "Pa", name: "Protactinium", block: "f", family: "Actinide", charges: "+5, +4", chargeBucket: "var", en: 1.50, mass: "231.04", isotopes: ["Pa-231 (radioactive)"] },
+              { z: 92, symbol: "U", name: "Uranium", block: "f", family: "Actinide", charges: "+6, +4, +3, +5", chargeBucket: "var", en: 1.38, mass: "238.03", isotopes: ["U-238 (radioactive)", "U-235 (fissile/radioactive)", "U-234 (radioactive)"] },
+              { z: 93, symbol: "Np", name: "Neptunium", block: "f", family: "Actinide", charges: "+5, +4, +6", chargeBucket: "var", en: 1.36, mass: "237", isotopes: ["Np-237 (radioactive)"] },
+              { z: 94, symbol: "Pu", name: "Plutonium", block: "f", family: "Actinide", charges: "+4, +3, +5, +6", chargeBucket: "var", en: 1.28, mass: "244", isotopes: ["Pu-239 (fissile/radioactive)", "Pu-242 (radioactive)", "Pu-244 (radioactive)"] },
+              { z: 95, symbol: "Am", name: "Americium", block: "f", family: "Actinide", charges: "+3, +4, +6", chargeBucket: "pos3", en: 1.30, mass: "243", isotopes: ["Am-241 (radioactive)", "Am-243 (radioactive)"] },
+              { z: 96, symbol: "Cm", name: "Curium", block: "f", family: "Actinide", charges: "+3, +4", chargeBucket: "pos3", en: 1.30, mass: "247", isotopes: ["Cm-247 (radioactive)"] },
+              { z: 97, symbol: "Bk", name: "Berkelium", block: "f", family: "Actinide", charges: "+3, +4", chargeBucket: "pos3", en: 1.30, mass: "247", isotopes: ["Bk-247 (radioactive)"] },
+              { z: 98, symbol: "Cf", name: "Californium", block: "f", family: "Actinide", charges: "+3", chargeBucket: "pos3", en: 1.30, mass: "251", isotopes: ["Cf-251 (radioactive)", "Cf-252 (neutron source, radioactive)"] },
+              { z: 99, symbol: "Es", name: "Einsteinium", block: "f", family: "Actinide", charges: "+3", chargeBucket: "pos3", en: 1.30, mass: "252", isotopes: ["Es-252 (radioactive)"] },
+              { z: 100, symbol: "Fm", name: "Fermium", block: "f", family: "Actinide", charges: "+3", chargeBucket: "pos3", en: 1.30, mass: "257", isotopes: ["Fm-257 (radioactive)"] },
+              { z: 101, symbol: "Md", name: "Mendelevium", block: "f", family: "Actinide", charges: "+3, +2", chargeBucket: "pos3", en: 1.30, mass: "258", isotopes: ["Md-258 (radioactive)"] },
+              { z: 102, symbol: "No", name: "Nobelium", block: "f", family: "Actinide", charges: "+2, +3", chargeBucket: "pos2", en: 1.30, mass: "259", isotopes: ["No-259 (radioactive)"] },
+              { z: 103, symbol: "Lr", name: "Lawrencium", block: "d", family: "Actinide", charges: "+3", chargeBucket: "pos3", en: 1.30, mass: "266", isotopes: ["Lr-266 (radioactive)"] },
+              { z: 104, symbol: "Rf", name: "Rutherfordium", block: "d", family: "Transition Metal", charges: "+4", chargeBucket: "var", en: null, mass: "267", isotopes: ["Rf-267 (synthetic, radioactive)"] },
+              { z: 105, symbol: "Db", name: "Dubnium", block: "d", family: "Transition Metal", charges: "+5", chargeBucket: "var", en: null, mass: "268", isotopes: ["Db-268 (synthetic, radioactive)"] },
+              { z: 106, symbol: "Sg", name: "Seaborgium", block: "d", family: "Transition Metal", charges: "+6", chargeBucket: "var", en: null, mass: "269", isotopes: ["Sg-269 (synthetic, radioactive)"] },
+              { z: 107, symbol: "Bh", name: "Bohrium", block: "d", family: "Transition Metal", charges: "+7", chargeBucket: "var", en: null, mass: "270", isotopes: ["Bh-270 (synthetic, radioactive)"] },
+              { z: 108, symbol: "Hs", name: "Hassium", block: "d", family: "Transition Metal", charges: "+8", chargeBucket: "var", en: null, mass: "269", isotopes: ["Hs-277 (synthetic, radioactive)"] },
+              { z: 109, symbol: "Mt", name: "Meitnerium", block: "d", family: "Transactinide", charges: "Variable", chargeBucket: "var", en: null, mass: "278", isotopes: ["Mt-278 (synthetic, radioactive)"] },
+              { z: 110, symbol: "Ds", name: "Darmstadtium", block: "d", family: "Transactinide", charges: "Variable", chargeBucket: "var", en: null, mass: "281", isotopes: ["Ds-281 (synthetic, radioactive)"] },
+              { z: 111, symbol: "Rg", name: "Roentgenium", block: "d", family: "Transactinide", charges: "Variable", chargeBucket: "var", en: null, mass: "282", isotopes: ["Rg-282 (synthetic, radioactive)"] },
+              { z: 112, symbol: "Cn", name: "Copernicium", block: "d", family: "Transition Metal", charges: "+2, +4", chargeBucket: "pos2", en: null, mass: "285", isotopes: ["Cn-285 (synthetic, radioactive)"] },
+              { z: 113, symbol: "Nh", name: "Nihonium", block: "p", family: "Post-Transition Metal", charges: "+1", chargeBucket: "pos1", en: null, mass: "286", isotopes: ["Nh-286 (synthetic, radioactive)"] },
+              { z: 114, symbol: "Fl", name: "Flerovium", block: "p", family: "Post-Transition Metal", charges: "+2", chargeBucket: "pos2", en: null, mass: "289", isotopes: ["Fl-289 (synthetic, radioactive)"] },
+              { z: 115, symbol: "Mc", name: "Moscovium", block: "p", family: "Post-Transition Metal", charges: "+1, +3", chargeBucket: "pos1", en: null, mass: "290", isotopes: ["Mc-290 (synthetic, radioactive)"] },
+              { z: 116, symbol: "Lv", name: "Livermorium", block: "p", family: "Post-Transition Metal", charges: "+2", chargeBucket: "pos2", en: null, mass: "293", isotopes: ["Lv-293 (synthetic, radioactive)"] },
+              { z: 117, symbol: "Ts", name: "Tennessine", block: "p", family: "Halogen", charges: "-1, +1, +3", chargeBucket: "neg1", en: null, mass: "294", isotopes: ["Ts-294 (synthetic, radioactive)"] },
+              { z: 118, symbol: "Og", name: "Oganesson", block: "p", family: "Noble Gas", charges: "0, +2, +4", chargeBucket: "zero", en: null, mass: "294", isotopes: ["Og-294 (synthetic, radioactive)"] }
+            ];
+
+            const PT_POSITIONS = {
+              1: [1, 1], 2: [1, 18],
+              3: [2, 1], 4: [2, 2], 5: [2, 13], 6: [2, 14], 7: [2, 15], 8: [2, 16], 9: [2, 17], 10: [2, 18],
+              11: [3, 1], 12: [3, 2], 13: [3, 13], 14: [3, 14], 15: [3, 15], 16: [3, 16], 17: [3, 17], 18: [3, 18],
+              19: [4, 1], 20: [4, 2], 21: [4, 3], 22: [4, 4], 23: [4, 5], 24: [4, 6], 25: [4, 7], 26: [4, 8], 27: [4, 9], 28: [4, 10], 29: [4, 11], 30: [4, 12], 31: [4, 13], 32: [4, 14], 33: [4, 15], 34: [4, 16], 35: [4, 17], 36: [4, 18],
+              37: [5, 1], 38: [5, 2], 39: [5, 3], 40: [5, 4], 41: [5, 5], 42: [5, 6], 43: [5, 7], 44: [5, 8], 45: [5, 9], 46: [5, 10], 47: [5, 11], 48: [5, 12], 49: [5, 13], 50: [5, 14], 51: [5, 15], 52: [5, 16], 53: [5, 17], 54: [5, 18],
+              55: [6, 1], 56: [6, 2], 71: [6, 3], 72: [6, 4], 73: [6, 5], 74: [6, 6], 75: [6, 7], 76: [6, 8], 77: [6, 9], 78: [6, 10], 79: [6, 11], 80: [6, 12], 81: [6, 13], 82: [6, 14], 83: [6, 15], 84: [6, 16], 85: [6, 17], 86: [6, 18],
+              87: [7, 1], 88: [7, 2], 103: [7, 3], 104: [7, 4], 105: [7, 5], 106: [7, 6], 107: [7, 7], 108: [7, 8], 109: [7, 9], 110: [7, 10], 111: [7, 11], 112: [7, 12], 113: [7, 13], 114: [7, 14], 115: [7, 15], 116: [7, 16], 117: [7, 17], 118: [7, 18]
+            };
+
+            for (let z = 57; z <= 70; z++) PT_POSITIONS[z] = [9, z - 57 + 3];
+            for (let z = 89; z <= 102; z++) PT_POSITIONS[z] = [10, z - 89 + 3];
+
+            const VIEW_MODES = {
+              blocks: {
+                getKey: (el) => el.block,
+                items: [
+                  { key: "s", label: "s-Block", color: "#38bdf8", desc: "Valence electrons fill s orbitals (Groups 1–2 + He). Includes reactive metals and helium." },
+                  { key: "p", label: "p-Block", color: "#34d399", desc: "Valence electrons fill p orbitals (Groups 13–18). Covers metalloids, nonmetals, halogens, and noble gases." },
+                  { key: "d", label: "d-Block", color: "#fbbf24", desc: "Inner d orbitals fill across Groups 3–12. Transition metals often exhibit multiple ion charges." },
+                  { key: "f", label: "f-Block", color: "#c084fc", desc: "Lanthanides and actinides filling 4f/5f orbitals, including heavy nuclear fuel elements like U and Pu." }
+                ]
+              },
+              families: {
+                getKey: (el) => el.family,
+                items: [
+                  { key: "Alkali Metal", label: "Alkali Metals", color: "#fb7185", desc: "Group 1 (except H) with 1 valence electron; form +1 ions and react vigorously with water." },
+                  { key: "Alkaline Earth Metal", label: "Alkaline Earths", color: "#fdba74", desc: "Group 2 metals with 2 valence electrons; typically form +2 ions." },
+                  { key: "Transition Metal", label: "Transition Metals", color: "#fbbf24", desc: "d-block metals with strong metallic bonding and variable oxidation states." },
+                  { key: "Post-Transition Metal", label: "Post-Transition", color: "#60a5fa", desc: "Softer p-block metals (Al, Ga, Sn, Pb, Bi) with lower melting points than transition metals." },
+                  { key: "Metalloid", label: "Metalloids", color: "#2dd4bf", desc: "Intermediate properties between metals and nonmetals (B, Si, Ge, As, Sb, Te); vital to semiconductors." },
+                  { key: "Reactive Nonmetal", label: "Reactive Nonmetals", color: "#4ade80", desc: "Nonmetals like C, N, O, P, S, Se that share or gain electrons to complete valence shells." },
+                  { key: "Halogen", label: "Halogens", color: "#f472b6", desc: "Group 17 reactive nonmetals (F, Cl, Br, I, At, Ts); commonly form −1 halide ions." },
+                  { key: "Noble Gas", label: "Noble Gases", color: "#7dd3fc", desc: "Group 18 elements with full outer shells; low reactivity under standard conditions." },
+                  { key: "Lanthanide", label: "Lanthanides", color: "#c084fc", desc: "Rare-earth elements (Z = 57–70) with similar chemistry; used in strong magnets and photonics." },
+                  { key: "Actinide", label: "Actinides", color: "#f87171", desc: "Heavy radioactive elements (Z = 89–102), including Thorium, Uranium, and Plutonium." },
+                  { key: "Transactinide", label: "Transactinides", color: "#cbd5e1", desc: "Superheavy elements past Rutherfordium with short half-lives and limited experimental data." }
+                ]
+              },
+              charges: {
+                getKey: (el) => el.chargeBucket,
+                items: [
+                  { key: "pos1", label: "Mostly +1", color: "#fb7185", desc: "Group 1 metals (and H) lose 1 valence electron to form +1 cations." },
+                  { key: "pos2", label: "Mostly +2", color: "#fdba74", desc: "Group 2 metals (and several d/heavy elements) commonly form +2 cations." },
+                  { key: "pos3", label: "Mostly +3", color: "#c084fc", desc: "Common across Group 13 (like Al) and many lanthanides/actinides." },
+                  { key: "var", label: "Variable / ±4", color: "#fbbf24", desc: "Transition metals, heavy actinides, and Group 14 elements can adopt multiple charge states." },
+                  { key: "neg2", label: "Mostly −2", color: "#4ade80", desc: "Group 16 nonmetals (like O and S) tend to gain 2 electrons to reach an octet." },
+                  { key: "neg1", label: "Mostly −1", color: "#f472b6", desc: "Group 17 halogens gain 1 electron to reach a full outer shell." },
+                  { key: "zero", label: "0 / Noble", color: "#7dd3fc", desc: "Noble gases already have full valence shells and rarely form simple monatomic ions." }
+                ]
+              },
+              electronegativity: {
+                getKey: (el) => {
+                  if (typeof el.en !== "number") return "na";
+                  if (el.en < 1.2) return "low";
+                  if (el.en < 2.0) return "mod";
+                  if (el.en < 3.0) return "high";
+                  return "vhigh";
+                },
+                items: [
+                  { key: "low", label: "Low (< 1.2)", color: "#60a5fa", desc: "Alkali/alkaline metals and f-block elements hold outer electrons loosely and give them up easily." },
+                  { key: "mod", label: "Moderate (1.2–1.99)", color: "#34d399", desc: "Most transition metals, post-transition metals, and metalloids with moderate electron pull." },
+                  { key: "high", label: "High (2.0–2.99)", color: "#fbbf24", desc: "Stronger attraction for shared electrons—common in nonmetals, heavier halogens, and noble/transition outliers." },
+                  { key: "vhigh", label: "Very High (≥ 3.0)", color: "#f43f5e", desc: "Top-right nonmetals (F = 3.98, O = 3.44, Cl = 3.16, N = 3.04) pull bonding electrons strongly." },
+                  { key: "na", label: "Unassigned / N/A", color: "#94a3b8", desc: "Superheavy or unmeasured elements without established Pauling electronegativity values." }
+                ]
+              }
+            };
+
+            let currentTableMode = "blocks";
+            let selectedGuideZ = 92;
+
+            // 3D Preview state inside the selected element inspector
+            let preview3DPaused = false;
+            let preview3DSpeed = 1.0;
+            let previewTime = 0;
+            let previewNucleons = [];
+
+            const SUBSHELL_ORDER = [
+              { label: "1s", shell: 1, cap: 2 },
+              { label: "2s", shell: 2, cap: 2 },
+              { label: "2p", shell: 2, cap: 6 },
+              { label: "3s", shell: 3, cap: 2 },
+              { label: "3p", shell: 3, cap: 6 },
+              { label: "4s", shell: 4, cap: 2 },
+              { label: "3d", shell: 3, cap: 10 },
+              { label: "4p", shell: 4, cap: 6 },
+              { label: "5s", shell: 5, cap: 2 },
+              { label: "4d", shell: 4, cap: 10 },
+              { label: "5p", shell: 5, cap: 6 },
+              { label: "6s", shell: 6, cap: 2 },
+              { label: "4f", shell: 4, cap: 14 },
+              { label: "5d", shell: 5, cap: 10 },
+              { label: "6p", shell: 6, cap: 6 },
+              { label: "7s", shell: 7, cap: 2 },
+              { label: "5f", shell: 5, cap: 14 },
+              { label: "6d", shell: 6, cap: 10 },
+              { label: "7p", shell: 7, cap: 6 }
+            ];
+
+            const LIMITS = {
+              protons: { min: 1, max: 118 },
+              neutrons: { min: 0, max: 180 },
+              electrons: { min: 0, max: 125 }
+            };
+
+            const state = {
+              protons: 6,
+              neutrons: 6,
+              electrons: 6
+            };
+
+            let nucleusOffsets = [];
+            let angle = 0;
+
+            function switchTab(tabKey, btnEl) {
+              document.querySelectorAll(".module-view").forEach((el) => el.classList.remove("active"));
+              document.querySelectorAll(".tab-btn").forEach((btn) => btn.classList.remove("active"));
+              document.getElementById(`module-${tabKey}`).classList.add("active");
+              if (btnEl) btnEl.classList.add("active");
+            }
+
+            function getElementColor(el) {
+              const modeObj = VIEW_MODES[currentTableMode] || VIEW_MODES.blocks;
+              const key = modeObj.getKey(el);
+              const matched = modeObj.items.find((item) => item.key === key);
+              return matched ? matched.color : "#94a3b8";
+            }
+
+            function setTableMode(mode, btnEl) {
+              if (!VIEW_MODES[mode]) return;
+              currentTableMode = mode;
+              document.querySelectorAll(".mode-btn").forEach((b) => b.classList.remove("active"));
+              if (btnEl) btnEl.classList.add("active");
+              renderPeriodicTable();
+              renderTableGuideSidebar();
+            }
+
+            function renderPeriodicTable() {
+              const grid = document.getElementById("periodic-table-grid");
+              const rows = [1, 2, 3, 4, 5, 6, 7, "gap", 9, 10];
+              const cellsHtml = [];
+
+              rows.forEach((r) => {
+                if (r === "gap") {
+                  cellsHtml.push('<div class="pt-f-row-gap"></div>');
+                  return;
+                }
+                for (let c = 1; c <= 18; c++) {
+                  const found = ELEMENTS.slice(1).find((el) => {
+                    const pos = PT_POSITIONS[el.z];
+                    return pos && pos[0] === r && pos[1] === c;
+                  });
+
+                  if (!found) {
+                    cellsHtml.push('<div class="pt-spacer"></div>');
+                  } else {
+                    const bg = getElementColor(found);
+                    const isSelected = found.z === selectedGuideZ ? "selected" : "";
+                    const enText = typeof found.en === "number" ? ` · χ=${found.en}` : "";
+                    cellsHtml.push(`
+                      <button type="button" class="pt-cell ${isSelected}" style="background:${bg};"
+                        title="${found.name} (Z=${found.z}) — ${found.family} · Charges: ${found.charges}${enText}"
+                        onclick="selectGuideElement(${found.z})">
+                        <span class="pt-z">${found.z}</span>
+                        <span class="pt-sym">${found.symbol}</span>
+                      </button>
+                    `);
+                  }
+                }
+              });
+
+              grid.innerHTML = cellsHtml.join("");
+            }
+
+            function renderTableGuideSidebar() {
+              const modeObj = VIEW_MODES[currentTableMode] || VIEW_MODES.blocks;
+              const legendEl = document.getElementById("table-legend");
+              const descEl = document.getElementById("table-descriptions");
+
+              legendEl.innerHTML = modeObj.items
+                .map(
+                  (item) => `
+                  <div class="legend-row">
+                    <span class="legend-swatch" style="background:${item.color};"></span>
+                    <span>${item.label}</span>
+                  </div>`
+                )
+                .join("");
+
+              descEl.innerHTML = modeObj.items
+                .map(
+                  (item) => `
+                  <div class="desc-card">
+                    <h4 style="color:${item.color};">${item.label}</h4>
+                    <p>${item.desc}</p>
+                  </div>`
+                )
+                .join("");
+            }
+
+            function buildPreviewNucleons(protons, neutrons) {
+              // Cap visible 3D cluster particles cleanly for superheavy atoms so it stays legible and fast
+              const pVis = Math.min(protons, 42);
+              const nVis = Math.min(neutrons, 52);
+              const list = [];
+              for (let i = 0; i < pVis; i++) list.push("proton");
+              for (let i = 0; i < nVis; i++) list.push("neutron");
+
+              for (let i = list.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [list[i], list[j]] = [list[j], list[i]];
+              }
+
+              const maxR = Math.min(26, 5 + Math.cbrt(Math.max(1, list.length)) * 5.2);
+              const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+
+              previewNucleons = list.map((type, i) => {
+                if (list.length === 1) return { type, x: 0, y: 0, z: 0 };
+                const yNorm = 1 - (i / (list.length - 1)) * 2;
+                const radiusAtY = Math.sqrt(Math.max(0, 1 - yNorm * yNorm));
+                const theta = goldenAngle * i;
+                const rScale = maxR * (0.45 + 0.55 * Math.cbrt((i + 1) / list.length));
+                return {
+                  type,
+                  x: Math.cos(theta) * radiusAtY * rScale,
+                  y: yNorm * rScale,
+                  z: Math.sin(theta) * radiusAtY * rScale
+                };
+              });
+            }
+
+            function selectGuideElement(z) {
+              selectedGuideZ = z;
+              renderPeriodicTable();
+              renderTableInspector();
+            }
+
+            function togglePreviewPause(btn) {
+              preview3DPaused = !preview3DPaused;
+              if (btn) {
+                btn.textContent = preview3DPaused ? "Resume Spin" : "Pause";
+                btn.classList.toggle("active", preview3DPaused);
+              }
+            }
+
+            function togglePreviewSpeed(btn) {
+              preview3DSpeed = preview3DSpeed === 1.0 ? 2.2 : 1.0;
+              if (btn) {
+                btn.textContent = preview3DSpeed > 1 ? "2.2× Speed" : "1× Speed";
+                btn.classList.toggle("active", preview3DSpeed > 1);
+              }
+            }
+
+            function renderTableInspector() {
+              const el = ELEMENTS[selectedGuideZ] || ELEMENTS[92];
+              const pos = PT_POSITIONS[el.z] || [0, 0];
+              const approxNeutrons = Math.max(0, Math.round(Number(el.mass)) - el.z);
+              const shells = getShells(el.z);
+              const enDisplay = typeof el.en === "number" ? `${el.en.toFixed(2)} (Pauling)` : "N/A";
+              const box = document.getElementById("table-element-inspector");
+
+              buildPreviewNucleons(el.z, approxNeutrons);
+
+              box.innerHTML = `
+                <h3 style="font-size: 1.18rem; margin-bottom: 4px;">${el.name} (${el.symbol}) — Z = ${el.z}</h3>
+                <p style="color: var(--muted); font-size: 0.85rem;">
+                  Period ${pos[0] <= 7 ? pos[0] : (pos[0] === 9 ? "6 (f-row)" : "7 (f-row)")}, Column ${pos[1]} · ${el.block.toUpperCase()}-Block · ${el.family}
+                </p>
+
+                <div class="preview-3d-stage">
+                  <div class="preview-overlay-top">
+                    <div class="preview-pill-group">
+                      <span class="mini-badge">p⁺: ${el.z}</span>
+                      <span class="mini-badge">n⁰: ~${approxNeutrons}</span>
+                      <span class="mini-badge">e⁻: ${el.z}</span>
+                    </div>
+                    <span class="mini-badge">Shells: ${shells.join(" · ") || "None"}</span>
+                  </div>
+
+                  <canvas id="guide3DCanvas"></canvas>
+
+                  <div class="preview-legend-bar">
+                    <span><i style="background:#f43f5e;"></i>Proton</span>
+                    <span><i style="background:#94a3b8;"></i>Neutron</span>
+                    <span><i style="background:#38bdf8;"></i>Electron</span>
+                  </div>
+
+                  <div class="preview-controls">
+                    <button type="button" class="mini-ctrl-btn" onclick="togglePreviewSpeed(this)">1× Speed</button>
+                    <button type="button" class="mini-ctrl-btn" onclick="togglePreviewPause(this)">Pause</button>
+                  </div>
+                </div>
+
+                <div class="info-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 14px;">
+                  <div class="info-box">
+                    <small>Common Charges</small>
+                    <strong>${el.charges}</strong>
+                  </div>
+                  <div class="info-box">
+                    <small>Electronegativity</small>
+                    <strong>${enDisplay}</strong>
+                  </div>
+                  <div class="info-box">
+                    <small>Atomic Mass</small>
+                    <strong>${el.mass} u</strong>
+                  </div>
+                </div>
+                <div class="quick-actions">
+                  <button type="button" class="btn-secondary" onclick="loadElementDossier(${el.z}); switchTab('search', document.querySelectorAll('.tab-btn')[1]);">
+                    Full Atom Lookup
+                  </button>
+                  <button type="button" class="btn-secondary" onclick="sendToBuilder(${el.z})">
+                    Build in Atom Builder
+                  </button>
+                </div>
+              `;
+
+              syncGuide3DCanvasSize();
+            }
+
+            function syncGuide3DCanvasSize() {
+              const c = document.getElementById("guide3DCanvas");
+              if (!c) return;
+              const rect = c.parentElement.getBoundingClientRect();
+              const w = Math.max(260, Math.floor(rect.width));
+              const h = Math.max(220, Math.floor(rect.height));
+              if (c.width !== w || c.height !== h) {
+                c.width = w;
+                c.height = h;
+              }
+            }
+
+            // Rotate a 3D point (x, y, z) by Euler angles (rx, ry, rz)
+            function rotate3D(x, y, z, rx, ry, rz) {
+              // Rotate around X
+              let y1 = y * Math.cos(rx) - z * Math.sin(rx);
+              let z1 = y * Math.sin(rx) + z * Math.cos(rx);
+              let x1 = x;
+
+              // Rotate around Y
+              let x2 = x1 * Math.cos(ry) + z1 * Math.sin(ry);
+              let z2 = -x1 * Math.sin(ry) + z1 * Math.cos(ry);
+              let y2 = y1;
+
+              // Rotate around Z
+              let x3 = x2 * Math.cos(rz) - y2 * Math.sin(rz);
+              let y3 = x2 * Math.sin(rz) + y2 * Math.cos(rz);
+              let z3 = z2;
+
+              return { x: x3, y: y3, z: z3 };
+            }
+
+            function drawSphere3D(ctx, sx, sy, radius, baseHex, highlightHex) {
+              const grad = ctx.createRadialGradient(
+                sx - radius * 0.32,
+                sy - radius * 0.32,
+                radius * 0.12,
+                sx,
+                sy,
+                radius
+              );
+              grad.addColorStop(0, highlightHex);
+              grad.addColorStop(0.55, baseHex);
+              grad.addColorStop(1, "#090d16");
+
+              ctx.beginPath();
+              ctx.arc(sx, sy, Math.max(1.5, radius), 0, Math.PI * 2);
+              ctx.fillStyle = grad;
+              ctx.fill();
+            }
+
+            function renderGuide3DPreview() {
+              const c = document.getElementById("guide3DCanvas");
+              if (!c) return;
+              syncGuide3DCanvasSize();
+
+              const ctx = c.getContext("2d");
+              const w = c.width;
+              const h = c.height;
+              ctx.clearRect(0, 0, w, h);
+
+              const el = ELEMENTS[selectedGuideZ] || ELEMENTS[92];
+              const shells = getShells(el.z);
+              const cx = w / 2;
+              const cy = h / 2 + 2;
+
+              const maxShellRadius = Math.min(w, h) * 0.42;
+              const minShellRadius = Math.min(w, h) * 0.18;
+              const shellStep = shells.length > 1
+                ? (maxShellRadius - minShellRadius) / (shells.length - 1)
+                : 0;
+
+              // Gentle 3D camera sway so you see true 3D depth of tilted rings
+              const camYaw = Math.sin(previewTime * 0.45) * 0.28;
+              const camPitch = 0.36 + Math.cos(previewTime * 0.35) * 0.08;
+
+              const drawQueue = [];
+
+              // Build orbital rings and electrons per shell
+              shells.forEach((count, shellIdx) => {
+                const orbitR = minShellRadius + shellIdx * shellStep;
+                // Distinct 3D inclinations per shell for a multi-axis preview look
+                const tiltX = 0.72 + (shellIdx % 3) * 0.48;
+                const tiltZ = (shellIdx - 1.5) * 0.44 + shellIdx * 0.22;
+                const spinSpeed = (shellIdx % 2 === 0 ? 1 : -1) * (1.45 / (1 + shellIdx * 0.28));
+
+                // Sample points along the 3D circle to draw depth-aware orbit path
+                const segments = 64;
+                const ringPoints = [];
+                for (let s = 0; s <= segments; s++) {
+                  const a = (s / segments) * Math.PI * 2;
+                  const lx = Math.cos(a) * orbitR;
+                  const ly = Math.sin(a) * orbitR;
+                  const pTilt = rotate3D(lx, ly, 0, tiltX, 0, tiltZ);
+                  const pCam = rotate3D(pTilt.x, pTilt.y, pTilt.z, camPitch, camYaw, 0);
+                  ringPoints.push({
+                    x: cx + pCam.x,
+                    y: cy + pCam.y,
+                    z: pCam.z
+                  });
+                }
+
+                drawQueue.push({
+                  kind: "ring",
+                  z: 0,
+                  points: ringPoints,
+                  shellIdx
+                });
+
+                // Electrons along this shell's 3D ring
+                const eCount = Math.min(count, 24);
+                for (let i = 0; i < eCount; i++) {
+                  const a = previewTime * spinSpeed + (i * Math.PI * 2) / eCount;
+                  const lx = Math.cos(a) * orbitR;
+                  const ly = Math.sin(a) * orbitR;
+                  const pTilt = rotate3D(lx, ly, 0, tiltX, 0, tiltZ);
+                  const pCam = rotate3D(pTilt.x, pTilt.y, pTilt.z, camPitch, camYaw, 0);
+
+                  const persp = 260 / (260 - pCam.z);
+                  drawQueue.push({
+                    kind: "electron",
+                    x: cx + pCam.x,
+                    y: cy + pCam.y,
+                    z: pCam.z,
+                    r: Math.max(2.6, Math.min(5.2, 3.8 * persp))
+                  });
+                }
+              });
+
+              // Nucleus protons & neutrons rotating in 3D at the center
+              const nucSpinY = previewTime * 1.15;
+              const nucSpinX = previewTime * 0.65;
+              const nucScale = previewNucleons.length > 55 ? 0.65 : previewNucleons.length > 24 ? 0.82 : 1.0;
+              const baseNucleonR = (previewNucleons.length > 50 ? 3.4 : previewNucleons.length > 20 ? 4.4 : 5.6) * nucScale;
+
+              previewNucleons.forEach((n) => {
+                const pRot = rotate3D(n.x * nucScale, n.y * nucScale, n.z * nucScale, nucSpinX, nucSpinY, 0);
+                const pCam = rotate3D(pRot.x, pRot.y, pRot.z, camPitch, camYaw, 0);
+                const persp = 240 / (240 - pCam.z);
+
+                drawQueue.push({
+                  kind: "nucleon",
+                  type: n.type,
+                  x: cx + pCam.x,
+                  y: cy + pCam.y,
+                  z: pCam.z,
+                  r: Math.max(2.4, baseNucleonR * persp)
+                });
+              });
+
+              // Painter's algorithm: draw farthest objects first
+              drawQueue.sort((a, b) => a.z - b.z);
+
+              drawQueue.forEach((item) => {
+                if (item.kind === "ring") {
+                  ctx.beginPath();
+                  item.points.forEach((pt, idx) => {
+                    if (idx === 0) ctx.moveTo(pt.x, pt.y);
+                    else ctx.lineTo(pt.x, pt.y);
+                  });
+                  ctx.strokeStyle =
+                    item.shellIdx === shells.length - 1
+                      ? "rgba(56, 189, 248, 0.34)"
+                      : "rgba(148, 163, 184, 0.18)";
+                  ctx.lineWidth = item.shellIdx === shells.length - 1 ? 1.4 : 1.0;
+                  ctx.stroke();
+                } else if (item.kind === "electron") {
+                  ctx.save();
+                  ctx.shadowColor = "#38bdf8";
+                  ctx.shadowBlur = 8;
+                  drawSphere3D(ctx, item.x, item.y, item.r, "#0284c7", "#bae6fd");
+                  ctx.restore();
+                } else if (item.kind === "nucleon") {
+                  if (item.type === "proton") {
+                    drawSphere3D(ctx, item.x, item.y, item.r, "#e11d48", "#fda4af");
+                  } else {
+                    drawSphere3D(ctx, item.x, item.y, item.r, "#64748b", "#e2e8f0");
+                  }
+                }
+              });
+            }
+
+            function getShells(electronCount) {
+              if (electronCount <= 0) return [];
+              const shellCounts = [0, 0, 0, 0, 0, 0, 0];
+              let remaining = electronCount;
+              for (const sub of SUBSHELL_ORDER) {
+                if (remaining <= 0) break;
+                const placed = Math.min(sub.cap, remaining);
+                shellCounts[sub.shell - 1] += placed;
+                remaining -= placed;
+              }
+              while (shellCounts.length > 0 && shellCounts[shellCounts.length - 1] === 0) {
+                shellCounts.pop();
+              }
+              return shellCounts;
+            }
+
+            function getSubshellConfig(electronCount) {
+              if (electronCount <= 0) return "None";
+              let remaining = electronCount;
+              const parts = [];
+              for (const sub of SUBSHELL_ORDER) {
+                if (remaining <= 0) break;
+                const placed = Math.min(sub.cap, remaining);
+                parts.push(`${sub.label}${placed}`);
+                remaining -= placed;
+              }
+              return parts.join(" ");
+            }
+
+            function rebuildNucleusLayout() {
+              const particles = [];
+              for (let i = 0; i < state.protons; i++) particles.push("proton");
+              for (let i = 0; i < state.neutrons; i++) particles.push("neutron");
+
+              for (let i = particles.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [particles[i], particles[j]] = [particles[j], particles[i]];
+              }
+
+              const maxRadius = Math.min(48, 6 + Math.sqrt(particles.length) * 2.6);
+              nucleusOffsets = particles.map((type, idx) => {
+                if (idx === 0) return { type, x: 0, y: 0 };
+                const frac = Math.sqrt(idx / particles.length);
+                const radius = frac * maxRadius;
+                const theta = idx * 2.39996;
+                return {
+                  type,
+                  x: Math.cos(theta) * radius,
+                  y: Math.sin(theta) * radius
+                };
+              });
+            }
+
+            function setParticleValue(type, rawValue) {
+              const { min, max } = LIMITS[type];
+              const parsed = parseInt(rawValue, 10);
+              const clamped = Number.isNaN(parsed)
+                ? state[type]
+                : Math.max(min, Math.min(max, parsed));
+
+              state[type] = clamped;
+              if (type !== "electrons") rebuildNucleusLayout();
+              updateBuilderUI();
+            }
+
+            function changeParticle(type, delta) {
+              setParticleValue(type, state[type] + delta);
+            }
+
+            function makeNeutral() {
+              state.electrons = Math.min(LIMITS.electrons.max, state.protons);
+              updateBuilderUI();
+            }
+
+            function resetAtom() {
+              state.protons = 6;
+              state.neutrons = 6;
+              state.electrons = 6;
+              rebuildNucleusLayout();
+              updateBuilderUI();
+            }
+
+            function updateBuilderUI() {
+              document.getElementById("protons-input").value = state.protons;
+              document.getElementById("neutrons-input").value = state.neutrons;
+              document.getElementById("electrons-input").value = state.electrons;
+
+              const el = ELEMENTS[state.protons];
+              const mass = state.protons + state.neutrons;
+              const charge = state.protons - state.electrons;
+              const isStable = state.protons < 83 && Math.abs(state.neutrons - state.protons) <= Math.max(1, Math.floor(state.protons * 0.25));
+
+              document.getElementById("tile-atomic").textContent = state.protons;
+              document.getElementById("tile-symbol").textContent = el.symbol;
+              document.getElementById("tile-name").textContent = `${el.name}-${mass}`;
+              document.getElementById("tile-charge").textContent =
+                charge === 0 ? "0" : charge > 0 ? `+${charge}` : `${charge}`;
+
+              document.getElementById("stat-mass").textContent = `${mass} u`;
+
+              let chargeLabel = "0 (Neutral Atom)";
+              if (charge > 0) chargeLabel = `+${charge} (Cation)`;
+              if (charge < 0) chargeLabel = `${charge} (Anion)`;
+              document.getElementById("stat-charge").textContent = chargeLabel;
+
+              const stabEl = document.getElementById("stat-stability");
+              stabEl.textContent = isStable ? "Likely Stable" : "Unstable / Heavy";
+              stabEl.className = "v " + (isStable ? "stable" : "unstable");
+
+              const shells = getShells(state.electrons);
+              document.getElementById("stat-shells").textContent =
+                shells.length === 0 ? "None" : shells.join(", ");
+            }
+
+            function runElementSearch() {
+              const raw = document.getElementById("element-search-input").value.trim().toLowerCase();
+              const feedback = document.getElementById("search-feedback");
+              if (!raw) {
+                feedback.textContent = "Enter a number from 1 to 118, a symbol (like U or Fe), or an element name.";
+                return;
+              }
+
+              const num = Number(raw);
+              let match = null;
+              if (Number.isInteger(num) && num >= 1 && num <= 118) {
+                match = ELEMENTS[num];
+              } else {
+                match = ELEMENTS.slice(1).find(
+                  (el) => el.name.toLowerCase() === raw || el.symbol.toLowerCase() === raw
+                );
+              }
+
+              if (!match) {
+                feedback.textContent = `No element found for "${raw}". Try 1–118, a symbol, or an element name.`;
+                return;
+              }
+
+              feedback.textContent = "";
+              loadElementDossier(match.z);
+            }
+
+            function loadElementDossier(z) {
+              const el = ELEMENTS[z] || ELEMENTS[92];
+              const shells = getShells(el.z);
+              const subshells = getSubshellConfig(el.z);
+              const enDisplay = typeof el.en === "number" ? `${el.en.toFixed(2)}` : "N/A";
+              const container = document.getElementById("dossier-content");
+
+              const isoPills = el.isotopes
+                .map((iso) => `<span class="iso-pill">${iso}</span>`)
+                .join("");
+
+              container.innerHTML = `
+                <div class="dossier-header">
+                  <div class="big-tile">
+                    <div class="num">Z = ${el.z}</div>
+                    <div class="sym">${el.symbol}</div>
+                    <div class="mass">${el.mass} u</div>
+                  </div>
+                  <div>
+                    <h3 style="font-size: 1.4rem;">${el.name} (${el.symbol})</h3>
+                    <p style="color: var(--muted); font-size: 0.9rem; margin-top: 4px;">
+                      ${el.z} protons · ${el.z} electrons in neutral ground state · ${el.family}
+                    </p>
+                    <div style="margin-top: 10px;">
+                      <button type="button" class="btn-secondary" style="flex: initial;" onclick="sendToBuilder(${el.z})">
+                        Open in Atom Builder
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="info-grid">
+                  <div class="info-box">
+                    <small>Block</small>
+                    <strong>${el.block.toUpperCase()}-Block</strong>
+                  </div>
+                  <div class="info-box">
+                    <small>Family / Category</small>
+                    <strong>${el.family}</strong>
+                  </div>
+                  <div class="info-box">
+                    <small>Common Ion Charges</small>
+                    <strong>${el.charges}</strong>
+                  </div>
+                  <div class="info-box">
+                    <small>Electronegativity</small>
+                    <strong>${enDisplay}</strong>
+                  </div>
+                  <div class="info-box">
+                    <small>Standard Atomic Weight</small>
+                    <strong>${el.mass} u</strong>
+                  </div>
+                  <div class="info-box">
+                    <small>Shells (K, L, M...)</small>
+                    <strong>${shells.join(", ")}</strong>
+                  </div>
+                </div>
+
+                <div class="info-box" style="margin-bottom: 16px;">
+                  <small>Subshell Filling</small>
+                  <strong style="font-size: 0.88rem;">${subshells}</strong>
+                </div>
+
+                <div>
+                  <strong style="font-size: 0.9rem;">Notable Isotopes (Starter List)</strong>
+                  <div class="isotope-list">${isoPills}</div>
+                </div>
+              `;
+            }
+
+            function sendToBuilder(z) {
+              const approxNeutrons = Math.max(0, Math.round(Number(ELEMENTS[z].mass)) - z);
+              state.protons = z;
+              state.neutrons = Math.min(LIMITS.neutrons.max, approxNeutrons);
+              state.electrons = Math.min(LIMITS.electrons.max, z);
+              rebuildNucleusLayout();
+              updateBuilderUI();
+
+              const builderBtn = document.querySelectorAll(".tab-btn")[0];
+              switchTab("builder", builderBtn);
+            }
+
+            const canvas = document.getElementById("atomCanvas");
+            const ctx = canvas.getContext("2d");
+
+            function draw() {
+              ctx.clearRect(0, 0, canvas.width, canvas.height);
+              const cx = canvas.width / 2 + 35;
+              const cy = canvas.height / 2;
+
+              const shells = getShells(state.electrons);
+              const innerRadius = 62;
+              const maxOuterRadius = 180;
+              const shellStep = shells.length > 1
+                ? Math.min(26, (maxOuterRadius - innerRadius) / (shells.length - 1))
+                : 0;
+
+              shells.forEach((count, shellIdx) => {
+                const radius = innerRadius + shellIdx * shellStep;
+                const speed = (shellIdx % 2 === 0 ? 1 : -1) * (1 / (1 + shellIdx * 0.3));
+
+                ctx.beginPath();
+                ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+                ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+                ctx.lineWidth = 1.3;
+                ctx.setLineDash([4, 4]);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                const eRadius = count > 18 ? 3.5 : 4.5;
+                for (let i = 0; i < count; i++) {
+                  const theta = angle * speed + (i * Math.PI * 2) / count;
+                  const ex = cx + Math.cos(theta) * radius;
+                  const ey = cy + Math.sin(theta) * radius;
+
+                  ctx.beginPath();
+                  ctx.arc(ex, ey, eRadius, 0, Math.PI * 2);
+                  ctx.fillStyle = "#38bdf8";
+                  ctx.shadowColor = "#38bdf8";
+                  ctx.shadowBlur = 6;
+                  ctx.fill();
+                  ctx.shadowBlur = 0;
+                }
+              });
+
+              const isStable = state.protons < 83 && Math.abs(state.neutrons - state.protons) <= Math.max(1, Math.floor(state.protons * 0.25));
+              const jitterX = isStable ? 0 : (Math.random() - 0.5) * 2.2;
+              const jitterY = isStable ? 0 : (Math.random() - 0.5) * 2.2;
+              const totalNucleons = state.protons + state.neutrons;
+              const nucleonRadius = totalNucleons > 100 ? 3.2 : totalNucleons > 40 ? 4.2 : 5.5;
+
+              nucleusOffsets.forEach((p) => {
+                ctx.beginPath();
+                ctx.arc(cx + p.x + jitterX, cy + p.y + jitterY, nucleonRadius, 0, Math.PI * 2);
+                ctx.fillStyle = p.type === "proton" ? "#f43f5e" : "#94a3b8";
+                ctx.fill();
+                ctx.strokeStyle = "#0b0f19";
+                ctx.lineWidth = 0.8;
+                ctx.stroke();
+              });
+
+              angle += 0.018;
+              if (!preview3DPaused) {
+                previewTime += 0.022 * preview3DSpeed;
+              }
+              renderGuide3DPreview();
+
+              requestAnimationFrame(draw);
+            }
+
+            rebuildNucleusLayout();
+            updateBuilderUI();
+            loadElementDossier(92);
+            renderPeriodicTable();
+            renderTableGuideSidebar();
+            renderTableInspector();
+            draw();
+    </script>
+</body>
+</html>
